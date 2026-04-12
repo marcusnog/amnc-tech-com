@@ -16,11 +16,12 @@ export function Footer() {
         <div className="flex flex-col items-center gap-8 md:flex-row md:justify-between">
           {/* Brand */}
           <div>
-            <a
-              href="#inicio"
-              className="font-mono text-xl font-bold tracking-tight text-brand-white"
-            >
-              AMNC<span className="text-brand-gray-light">Tech</span>
+            <a href="#inicio" className="inline-flex items-center">
+              <img
+                src="/amnc-logo.png.png"
+                alt="AMNC Tech"
+                className="h-10 w-auto object-contain"
+              />
             </a>
             <p className="mt-2 max-w-xs text-sm text-brand-gray-mid">
               Automações inteligentes com IA para empresas que querem escalar

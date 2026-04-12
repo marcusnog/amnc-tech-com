@@ -29,11 +29,12 @@ export function Header() {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         {/* Logo */}
-        <a
-          href="#inicio"
-          className="font-mono text-xl font-bold tracking-tight text-brand-white"
-        >
-          AMNC<span className="text-brand-gray-light">Tech</span>
+        <a href="#inicio" className="flex items-center">
+          <img
+            src="/amnc-logo.png.png"
+            alt="AMNC Tech"
+            className="h-10 w-auto object-contain"
+          />
         </a>
 
         {/* Desktop nav */}

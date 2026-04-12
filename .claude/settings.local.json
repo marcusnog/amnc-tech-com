@@ -9,7 +9,9 @@
       "Bash(curl -s -X POST https://21st-search-engine.fly.dev/read -H \"Content-Type: application/json\" -d '{\"path\": \"sources/react/src/theme-config.ts\"}')",
       "Bash(curl -s -X POST https://21st-search-engine.fly.dev/read -H \"Content-Type: application/json\" -d '{\"path\": \"21st-sdk-examples/nextjs-chat/app/globals.css\"}')",
       "Bash(curl -s -X POST https://21st-search-engine.fly.dev/read -H \"Content-Type: application/json\" -d '{\"path\": \"sources/react/styles/index.css\"}')",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(python3 -c ':*)",
+      "Bash(node -e ':*)"
     ]
   }
 }
