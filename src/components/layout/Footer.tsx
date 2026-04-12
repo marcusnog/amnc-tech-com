@@ -2,9 +2,19 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-brand-gray-dark bg-brand-black">
+    <footer className="relative border-t border-brand-gray-dark bg-brand-black">
+      {/* Subtle top gradient line */}
+      <div
+        className="pointer-events-none absolute top-0 left-0 right-0 h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, rgba(255,255,255,0.08) 30%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.08) 70%, transparent)",
+        }}
+      />
+
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="flex flex-col items-center gap-8 md:flex-row md:justify-between">
+          {/* Brand */}
           <div>
             <a
               href="#inicio"
@@ -18,12 +28,13 @@ export function Footer() {
             </p>
           </div>
 
+          {/* Nav links */}
           <nav className="flex flex-wrap justify-center gap-8">
             {[
-              { label: "Problemas", href: "#problemas" },
-              { label: "Soluções", href: "#solucoes" },
+              { label: "Problemas",    href: "#problemas" },
+              { label: "Soluções",     href: "#solucoes" },
               { label: "Como Funciona", href: "#como-funciona" },
-              { label: "Contato", href: "#contato" },
+              { label: "Contato",      href: "#contato" },
             ].map((item) => (
               <a
                 key={item.href}

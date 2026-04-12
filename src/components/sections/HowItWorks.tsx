@@ -6,21 +6,51 @@ interface StepProps {
   icon: ReactNode;
   title: string;
   description: string;
+  isLast?: boolean;
 }
 
-function StepCard({ step, icon, title, description }: StepProps) {
+function StepCard({ step, icon, title, description, isLast }: StepProps) {
   return (
-    <div className="relative text-center">
-      <div className="mx-auto mb-4 inline-flex rounded-full border border-brand-gray-dark bg-brand-charcoal p-4">
-        {icon}
+    <div className="group relative flex flex-col items-center text-center">
+      {/* Connecting line (hidden on last card and on mobile) */}
+      {!isLast && (
+        <div
+          className="pointer-events-none absolute top-10 left-[calc(50%+2.5rem)] hidden h-px w-[calc(100%-5rem)] md:block"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(255,255,255,0.15), rgba(255,255,255,0.04))",
+          }}
+          aria-hidden="true"
+        >
+          {/* Animated dot traveling along the line */}
+          <span
+            className="absolute top-1/2 -translate-y-1/2 h-1 w-1 rounded-full bg-white/40"
+            style={{ animation: "travel 3s ease-in-out infinite" }}
+          />
+        </div>
+      )}
+
+      {/* Step number badge */}
+      <div className="relative mb-5">
+        {/* Outer glow ring */}
+        <div className="absolute inset-0 rounded-full bg-white/5 blur-md transition-all duration-300 group-hover:bg-white/10 group-hover:blur-lg" />
+        {/* Icon circle */}
+        <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-brand-gray-dark bg-brand-charcoal transition-all duration-300 group-hover:border-brand-gray group-hover:bg-brand-gray-dark/60">
+          {icon}
+          {/* Step number overlay */}
+          <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-black border border-brand-gray-dark font-mono text-[10px] font-bold text-brand-gray-light">
+            {step}
+          </span>
+        </div>
       </div>
-      <div className="mb-2 font-mono text-xs font-medium text-brand-gray-light">
-        {step}
+
+      {/* Card body */}
+      <div className="gradient-border w-full rounded-xl border border-brand-gray-dark bg-brand-dark p-6 transition-all duration-300 group-hover:border-brand-gray group-hover:bg-[#0d0d0d]">
+        <h3 className="mb-2 text-lg font-bold text-brand-white">{title}</h3>
+        <p className="text-sm leading-relaxed text-brand-gray-mid">
+          {description}
+        </p>
       </div>
-      <h3 className="mb-2 text-lg font-bold text-brand-white">{title}</h3>
-      <p className="text-sm leading-relaxed text-brand-gray-mid">
-        {description}
-      </p>
     </div>
   );
 }
@@ -46,17 +76,31 @@ const STEPS: StepProps[] = [
     title: "Ativação e Escala",
     description:
       "Colocamos tudo no ar, monitoramos os resultados e otimizamos continuamente para máxima performance.",
+    isLast: true,
   },
 ];
 
 export function HowItWorks() {
   return (
     <section id="como-funciona" className="bg-brand-black py-24 sm:py-32">
+      <style>{`
+        @keyframes travel {
+          0%, 100% { left: 0%; opacity: 0; }
+          10% { opacity: 1; }
+          90% { opacity: 0.6; }
+          100% { left: 100%; opacity: 0; }
+        }
+      `}</style>
+
       <div className="mx-auto max-w-6xl px-6">
+        {/* Section header */}
         <div className="mb-16 text-center">
-          <p className="mb-3 font-mono text-xs font-medium tracking-widest text-brand-gray-light uppercase">
-            Processo
-          </p>
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-gray-dark bg-brand-charcoal px-3 py-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-gray-light" />
+            <p className="font-mono text-xs font-medium tracking-widest text-brand-gray-light uppercase">
+              Processo
+            </p>
+          </div>
           <h2 className="text-3xl font-bold tracking-tight text-brand-white sm:text-4xl">
             Como funciona
           </h2>
@@ -65,8 +109,7 @@ export function HowItWorks() {
           </p>
         </div>
 
-        <div className="relative grid gap-12 md:grid-cols-3 md:gap-8">
-          <div className="pointer-events-none absolute top-10 right-[33%] left-[33%] hidden h-px bg-gradient-to-r from-brand-gray-dark via-brand-gray to-brand-gray-dark md:block" />
+        <div className="relative grid gap-8 md:grid-cols-3">
           {STEPS.map((step) => (
             <StepCard key={step.step} {...step} />
           ))}
