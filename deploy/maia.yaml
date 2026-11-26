@@ -1,0 +1,125 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: amnc-maia
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: letsencrypt
+  namespace: amnc-maia
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: maia-acme-account
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: maia-rate-limit
+  namespace: amnc-maia
+spec:
+  rateLimit:
+    average: 10
+    period: 1m
+    burst: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maia
+  namespace: amnc-maia
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: maia
+  template:
+    metadata:
+      labels:
+        app: maia
+    spec:
+      containers:
+        - name: maia
+          image: node:22-alpine
+          command: [node, --input-type=module, -e]
+          args: ["import { createMaiaServer } from '/app/maia.mjs'; createMaiaServer().listen(8787, '0.0.0.0');"]
+          ports:
+            - containerPort: 8787
+          env:
+            - name: HOST
+              value: 0.0.0.0
+            - name: MAIA_ALLOWED_ORIGINS
+              value: https://amnctech.com,https://www.amnctech.com
+            - name: MAIA_RATE_LIMIT
+              value: "600"
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: maia-openai
+                  key: OPENAI_API_KEY
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: maia-code
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: maia
+  namespace: amnc-maia
+spec:
+  selector:
+    app: maia
+  ports:
+    - port: 80
+      targetPort: 8787
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: maia
+  namespace: amnc-maia
+  annotations:
+    cert-manager.io/issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: amnc-maia-maia-rate-limit@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [maia.157.254.207.208.nip.io]
+      secretName: maia-tls
+  rules:
+    - host: maia.157.254.207.208.nip.io
+      http:
+        paths:
+          - path: /api/maia
+            pathType: Exact
+            backend:
+              service:
+                name: maia
+                port:
+                  number: 80

@@ -1,23 +1,57 @@
-import { Header } from "./components/layout/Header";
-import { Footer } from "./components/layout/Footer";
-import { Hero } from "./components/sections/Hero";
-import { Problems } from "./components/sections/Problems";
-import { Solutions } from "./components/sections/Solutions";
-import { HowItWorks } from "./components/sections/HowItWorks";
-import { Contact } from "./components/sections/Contact";
+import { MaiaChat } from "./components/MaiaChat";
+import { useEffect, useState } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Bot, Braces, Check, Database, FileScan, Menu, MessageSquare, X } from "lucide-react";
+
+const projects = [
+  { image: "/projects/healthmanager-agenda.png", imageAlt: "Protótipo da agenda do HealthManager com dados fictícios", imageLabel: "PROTÓTIPO · DADOS FICTÍCIOS", number: "01", category: "SAÚDE · SAAS", name: "HealthManager", description: "Uma plataforma para conectar a gestão de clínicas, da agenda ao acompanhamento de pacientes e financeiro.", tags: ["Gestão clínica", "Agenda", "SaaS"], icon: <span className="health-symbol">✳</span>, visual: "health", detail: "Cuidado também é gestão." },
+  { image: undefined, imageAlt: "", imageLabel: "DEMONSTRAÇÃO ILUSTRATIVA", number: "02", category: "DOCUMENTOS · AUTOMAÇÃO", name: "DocFlow", description: "Uma proposta de fluxo para extrair e conferir informações de documentos, apoiando equipes na análise.", tags: ["OCR", "Documentos", "Automação"], icon: <FileScan size={38} strokeWidth={1.3} />, visual: "ocr", detail: "Documentos em movimento." },
+  { image: undefined, imageAlt: "", imageLabel: "", number: "03", category: "ATENDIMENTO · IA", name: "Gestor360", description: "Plataforma de atendimento que reúne conversas, agentes de IA e ferramentas de gestão em um só lugar.", tags: ["WhatsApp", "Agentes de IA", "SaaS"], icon: <MessageSquare size={38} strokeWidth={1.3} />, visual: "gestor", detail: "Conversas mais conectadas." },
+  { image: undefined, imageAlt: "", imageLabel: "", number: "04", category: "DOCUMENTOS · OCR", name: "VerificaDocs", description: "Validação e extração de dados de documentos com processamento automatizado e regras de conferência.", tags: ["OCR", "Validação", "Automação"], icon: <Check size={40} strokeWidth={1.3} />, visual: "docs", detail: "Menos etapas manuais." },
+  { image: undefined, imageAlt: "", imageLabel: "", number: "05", category: "FORNECEDORES · GESTÃO", name: "ConectAguia", description: "Plataforma para cadastro e gestão de fornecedores, com formulários e acompanhamento administrativo.", tags: ["Fornecedores", "Portal", "Gestão"], icon: <Database size={38} strokeWidth={1.3} />, visual: "connect", detail: "Conexões bem organizadas." },
+  { image: "/projects/resolvai-home.png", imageAlt: "Protótipo da tela inicial do aplicativo resolvAI", imageLabel: "PROTÓTIPO · DADOS FICTÍCIOS", number: "06", category: "SERVIÇOS · APLICATIVO", name: "resolvAI", description: "Uma experiência digital para encontrar serviços, organizar solicitações e acompanhar atendimentos.", tags: ["Aplicativo", "Serviços", "Experiência digital"], icon: <ArrowUpRight size={38} strokeWidth={1.3} />, visual: "resolv", detail: "Serviços mais próximos." }
+];
+const services = [
+  { icon: <Bot />, title: "Inteligência aplicada", text: "Agentes e automações que ajudam sua equipe a atender, organizar e executar tarefas com mais fluidez." },
+  { icon: <Braces />, title: "Software sob medida", text: "Plataformas, sistemas e produtos digitais desenhados em torno dos desafios reais do seu negócio." },
+  { icon: <Database />, title: "Integrações e dados", text: "Conectamos ferramentas e informações para reduzir retrabalho e dar mais clareza à operação." },
+];
+const links = [{label:"Desafios", href:"#desafios"}, {label:"Projetos", href:"#projetos"}, {label:"Soluções", href:"#solucoes"}, {label:"Processo", href:"#processo"}];
 
 export default function App() {
-  return (
-    <div className="min-h-screen bg-brand-black text-brand-white">
-      <Header />
-      <main>
-        <Hero />
-        <Problems />
-        <Solutions />
-        <HowItWorks />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
-  );
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const elements = document.querySelectorAll<HTMLElement>(".scroll-reveal");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    elements.forEach((element) => { element.classList.add("will-reveal"); observer.observe(element); });
+    return () => observer.disconnect();
+  }, []);
+  return <>
+    <header className="header"><div className="container header-inner">
+      <a href="#inicio" className="brand" aria-label="AMNC Tech, início"><img src="/amnc-logo.png.png" alt="AMNC Tech" /></a>
+      <nav className="desktop-nav" aria-label="Navegação principal">{links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}</nav>
+      <a className="header-cta" href="#contato">Vamos conversar <ArrowUpRight size={16} /></a>
+      <button className="menu-button" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
+    </div>{menuOpen && <nav id="mobile-nav" className="mobile-nav" aria-label="Navegação móvel">{[...links, {label:"Contato", href:"#contato"}].map(link => <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}<ArrowUpRight size={16}/></a>)}</nav>}</header>
+    <main>
+      <section id="inicio" className="hero"><div className="container hero-inner"><div className="hero-copy"><p className="eyebrow"><span className="dot"/> TECNOLOGIA PARA IR ALÉM</p><h1>Tecnologia que faz <span>seu negócio avançar.</span></h1><p className="hero-description">Transformamos processos complexos em produtos digitais, automações e experiências que ajudam sua empresa a crescer.</p><div className="hero-actions"><a className="button button-light" href="#projetos">Explore nossos projetos <ArrowDown size={17}/></a><a className="text-link" href="#contato">Conte sua ideia <ArrowUpRight size={17}/></a></div></div><div className="hero-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit orbit-three"/><div className="orbit-core"><span>AMNC</span><small>TECH / DIGITAL</small></div><span className="art-label label-one">IDEIAS <i>↗</i></span><span className="art-label label-two">TECNOLOGIA <i>✳</i></span><span className="art-label label-three">RESULTADOS <i>↗</i></span><span className="art-caption">EST. DIGITAL<br/>SOLUÇÕES QUE CONECTAM</span></div></div><div className="container hero-bottom"><span>ESTRATÉGIA &nbsp; / &nbsp; TECNOLOGIA &nbsp; / &nbsp; IMPACTO</span><a href="#projetos">EXPLORE <ArrowDown size={14}/></a></div></section>
+      <section id="desafios" className="challenges section"><div className="container"><div className="section-heading scroll-reveal"><div><p className="eyebrow"><span className="dot"/> O QUE RESOLVEMOS</p><h2>Menos obstáculos.<br/><em>Mais espaço para crescer.</em></h2></div><p>Tecnologia precisa resolver problemas concretos. Começamos pelos pontos que tornam o dia a dia mais lento, disperso ou difícil de acompanhar.</p></div><div className="challenge-grid">{[
+        { number: "01", title: "Tempo perdido em tarefas repetitivas", text: "Automatizamos etapas manuais e conectamos ferramentas para reduzir retrabalho e liberar a equipe para o que exige atenção humana.", tag: "AUTOMAÇÃO DE PROCESSOS" },
+        { number: "02", title: "Atendimento lento e oportunidades perdidas", text: "Criamos fluxos e agentes que organizam conversas, apoiam respostas e ajudam a encaminhar cada demanda.", tag: "ATENDIMENTO COM IA" },
+        { number: "03", title: "Informações espalhadas e pouca visibilidade", text: "Reunimos dados e processos em sistemas que facilitam o acompanhamento da operação e a tomada de decisões.", tag: "GESTÃO E INTEGRAÇÃO" },
+        { number: "04", title: "Documentos que exigem conferência manual", text: "Aplicamos leitura e extração de dados para apoiar a revisão de documentos e tornar o fluxo mais organizado.", tag: "OCR E DOCUMENTOS" },
+      ].map(item => <article className="challenge-card scroll-reveal" key={item.number}><div className="challenge-top"><span>{item.number} / DESAFIO</span><ArrowUpRight size={19}/></div><h3>{item.title}</h3><p>{item.text}</p><div className="challenge-tag"><span/> {item.tag}</div></article>)}</div></div></section>
+      <section id="projetos" className="projects section"><div className="container"><div className="section-heading"><div><p className="eyebrow"><span className="dot"/> TRABALHOS SELECIONADOS</p><h2>Ideias em <em>movimento.</em></h2></div><p>De clínicas a operações documentais: veja como desenhamos soluções para desafios reais.</p></div><div className="project-grid">{projects.map(project => <article className="project scroll-reveal" key={project.name}><div className={`project-visual ${project.visual}`}><div className="visual-top"><span>AMNC / {project.number}</span><span>{project.imageLabel || "PROJETO DIGITAL"}</span></div><div className="visual-center"><div className="visual-icon">{project.icon}</div><strong>{project.name}</strong><span>{project.detail}</span></div>{project.visual === "ocr" && <div className="project-screen demo-screen" aria-label="Interface ilustrativa de conferência de documentos"><div className="demo-head"><span>DocFlow</span><small>ESPAÇO DE TRABALHO</small></div><div className="demo-body"><div className="demo-heading"><span>DOCUMENTOS / ANÁLISE</span><strong>Conferência inteligente</strong><p>Revise os dados extraídos do documento.</p></div><div className="demo-document"><FileScan size={20} /><div><b>Documento de exemplo.pdf</b><small>Arquivo demonstrativo</small></div><span>Concluído</span></div><div className="demo-fields"><div><small>Nome</small><b>Pessoa Exemplo</b></div><div><small>Número</small><b>000.000.000-00</b></div><div><small>Status</small><b>Pronto para revisão</b></div></div><div className="demo-button">Revisar informações ↗</div></div></div>}{project.image && <div className="project-screen"><div className="screen-bar"><span>● &nbsp; ● &nbsp; ●</span><span>{project.name} / INTERFACE</span><span>↗</span></div><img src={project.image} alt={project.imageAlt} loading="lazy" /></div>}<div className="visual-bottom"><span>PROJETO DIGITAL</span><span>✳</span></div></div><div className="project-meta"><div><p className="project-category">{project.category}</p><h3>{project.name}</h3></div><span className="project-number">/{project.number}</span></div><p className="project-description">{project.description}</p><div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><a className="project-cta" href={`https://wa.me/5585987049663?text=${encodeURIComponent(`Olá! Gostaria de conversar sobre uma solução como ${project.name}.`)}`} target="_blank" rel="noopener noreferrer">Quero uma solução assim <ArrowUpRight size={15}/></a></article>)}</div></div></section>
+      <section id="solucoes" className="services section"><div className="container"><div className="section-heading"><div><p className="eyebrow"><span className="dot"/> O QUE FAZEMOS</p><h2>Complexidade, <em>simplificada.</em></h2></div><p>Da primeira conversa à solução em funcionamento, unimos visão de negócio e tecnologia para criar ferramentas úteis de verdade.</p></div><div className="service-list">{services.map((service, index) => <article className="service scroll-reveal" key={service.title}><span className="service-number">0{index+1} /</span><div className="service-icon">{service.icon}</div><h3>{service.title}</h3><p>{service.text}</p><ArrowUpRight className="service-arrow" size={20}/></article>)}</div></div></section>
+      <section id="processo" className="process section"><div className="container process-layout"><div><p className="eyebrow"><span className="dot"/> COMO TRABALHAMOS</p><h2>Do desafio<br/><em>à entrega.</em></h2><p className="process-intro">Cada negócio tem suas particularidades. Por isso, começamos ouvindo e construímos a partir do que realmente importa.</p></div><div className="steps">{[{n:"01",title:"Entender",text:"Conversamos sobre seus objetivos, processos e desafios para encontrar o melhor caminho."},{n:"02",title:"Construir",text:"Desenvolvemos uma solução alinhada à sua realidade, conectando estratégia e execução."},{n:"03",title:"Evoluir",text:"Colocamos a solução em prática e acompanhamos sua evolução junto com o negócio."}].map(step => <div className="step scroll-reveal" key={step.n}><span>{step.n}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></div>)}</div></div></section>
+      <section id="contato" className="contact"><div className="container contact-inner scroll-reveal"><p className="eyebrow"><span className="dot"/> VAMOS CONSTRUIR JUNTOS</p><h2>Seu próximo projeto<br/><em>começa aqui.</em></h2><div className="contact-bottom"><p>Tem um desafio, uma ideia ou um processo que pode ser melhor? Vamos conversar.</p><div className="contact-actions"><a className="button button-light" href="https://wa.me/5585987049663" target="_blank" rel="noopener noreferrer">Conversar pelo WhatsApp <ArrowUpRight size={18}/></a><a className="text-link" href="mailto:emmatechbr00@gmail.com">Enviar um e-mail <ArrowRight size={17}/></a></div></div></div></section>
+    </main><MaiaChat /><footer><div className="container footer-inner"><a className="brand" href="#inicio"><img src="/amnc-logo.png.png" alt="AMNC Tech" /></a><p>Tecnologia com propósito.<br/>Ideias em movimento.</p><span>© {new Date().getFullYear()} AMNC Tech</span><a href="#inicio">VOLTAR AO TOPO ↑</a></div></footer>
+  </>;
 }
